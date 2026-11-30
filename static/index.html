@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="hi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b6b3a">
+  <meta name="description" content="BiZFlow: bol ke dukaan chalao. Voice-first orders, stock, suppliers and udhaar khata for small Indian shops.">
+  <title>BiZFlow · Voice Dukaan</title>
+  <link rel="icon" href="/favicon.ico" type="image/svg+xml">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="stylesheet" href="/static/style.css?v=2.5">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <img src="/static/icon.svg" alt="" class="brand-mark" width="36" height="36">
+      <div>
+        <div class="brand-name">BiZFlow</div>
+        <div class="shop" id="shopName">Voice dukaan</div>
+      </div>
+    </div>
+    <button id="settingsBtn" class="icon-btn" aria-label="Settings" title="Settings">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Zm7.4-2.5.1-1-.1-1 2-1.6-2-3.4-2.4 1a7.3 7.3 0 0 0-1.7-1l-.4-2.5h-4l-.4 2.5a7.3 7.3 0 0 0-1.7 1l-2.4-1-2 3.4 2 1.6-.1 1 .1 1-2 1.6 2 3.4 2.4-1c.5.4 1.1.8 1.7 1l.4 2.5h4l.4-2.5c.6-.2 1.2-.6 1.7-1l2.4 1 2-3.4-2-1.6Z"/></svg>
+    </button>
+  </header>
+
+  <div id="engineBar" class="engine-bar" aria-live="polite"></div>
+
+  <nav class="tabs" role="tablist" aria-label="Sections">
+    <button class="tab" data-tab="aaj" role="tab"><span data-t="tab_aaj">Aaj</span></button>
+    <button class="tab" data-tab="orders" role="tab"><span data-t="tab_orders">Orders</span> <span class="badge" id="badgeOrders"></span></button>
+    <button class="tab" data-tab="stock" role="tab"><span data-t="tab_stock">Stock</span> <span class="badge warn" id="badgeStock"></span></button>
+    <button class="tab" data-tab="suppliers" role="tab"><span data-t="tab_suppliers">Supplier</span> <span class="badge" id="badgeSuppliers"></span></button>
+    <button class="tab" data-tab="khata" role="tab"><span data-t="tab_khata">Khata</span> <span class="badge warn" id="badgeKhata"></span></button>
+  </nav>
+
+  <section class="try">
+    <h2><span data-t="try">Bol ke dekhiye</span> <span class="sub" data-t="try_sub">tap karke bhi chala sakte hain</span></h2>
+    <div class="chips" id="examples"></div>
+  </section>
+
+  <main>
+    <!-- AAJ: the whole day at a glance -->
+    <div class="panel" id="panel-aaj" role="tabpanel">
+      <div class="brief">
+        <div class="brief-head">
+          <h2 class="flush" data-t="plan">Aaj ka plan</h2>
+          <button id="briefPlay" class="btn ghost small" type="button">▶ Sunaiye</button>
+        </div>
+        <ul id="briefList" class="brief-list"></ul>
+      </div>
+      <div class="summary four">
+        <button class="stat" data-go="orders"><span class="stat-label">Orders pending</span><span class="stat-value" id="statOrders">0</span></button>
+        <button class="stat" data-go="stock"><span class="stat-label">Kam stock</span><span class="stat-value" id="statLow">0</span></button>
+        <button class="stat" data-go="suppliers"><span class="stat-label">Maal aana hai</span><span class="stat-value" id="statComing">0</span></button>
+        <button class="stat" data-go="khata"><span class="stat-label">Kul baaki</span><span class="stat-value" id="statBaaki">₹0</span></button>
+      </div>
+      <h2>Abhi abhi</h2>
+      <ul id="feed" class="feed"></ul>
+    </div>
+
+    <!-- ORDERS: calls, WhatsApp, counter -->
+    <div class="panel" id="panel-orders" role="tabpanel">
+      <details class="paste">
+        <summary>WhatsApp ka order paste karein</summary>
+        <form id="waForm" class="paste-form" autocomplete="off">
+          <label class="field">Customer ka naam<input id="waName" list="peopleList" placeholder="Ramesh Traders" required></label>
+          <label class="field">Message<textarea id="waText" placeholder="20 kg cheeni, 10 packet Parle-G, 5 kg atta" required></textarea></label>
+          <label class="check"><input type="checkbox" id="waCredit"> Udhaar pe</label>
+          <button class="btn primary wide" type="submit">Order banao</button>
+        </form>
+        <datalist id="peopleList"></datalist>
+      </details>
+      <h2>Pending orders</h2>
+      <ul id="orders" class="cards-list"></ul>
+    </div>
+
+    <!-- STOCK -->
+    <div class="panel" id="panel-stock" role="tabpanel">
+      <div class="section-head"><h2>Stock <span class="sub">tap karke badliye</span></h2>
+        <button id="newItemBtn" class="btn ghost small" type="button">+ Naya item</button></div>
+      <ul id="items" class="cards-list"></ul>
+    </div>
+
+    <!-- SUPPLIERS -->
+    <div class="panel" id="panel-suppliers" role="tabpanel">
+      <h2>Maal aana hai</h2>
+      <ul id="promises" class="cards-list"></ul>
+    </div>
+
+    <!-- KHATA: udhaar and loans -->
+    <div class="panel" id="panel-khata" role="tabpanel">
+      <section class="summary" aria-label="Khata summary">
+        <div class="stat"><span class="stat-label">Kul baaki</span><span class="stat-value" id="totalBaaki">₹0</span></div>
+        <div class="stat"><span class="stat-label">7 din mein due</span><span class="stat-value" id="dueWeek">₹0</span></div>
+        <div class="stat stat-warn"><span class="stat-label">Date nikal gayi</span><span class="stat-value" id="overdueCount">0</span></div>
+      </section>
+      <h2>Khata</h2>
+      <ul id="people" class="people"></ul>
+    </div>
+  </main>
+
+  <div class="dock">
+    <div id="bubble" class="bubble hidden" role="status" aria-live="polite"></div>
+    <form id="textForm" class="text-form hidden" autocomplete="off">
+      <input id="textInput" type="text" placeholder="Likhiye: Mohan ne 2000 diye" aria-label="Type a command">
+      <button type="submit" class="btn primary small">Bhejo</button>
+    </form>
+    <div class="dock-row">
+      <button id="kbdBtn" class="icon-btn round" aria-label="Type instead" title="Type instead">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 5H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2Zm-9 3h2v2h-2V8Zm0 3h2v2h-2v-2ZM8 8h2v2H8V8Zm0 3h2v2H8v-2Zm-1 2H5v-2h2v2Zm0-3H5V8h2v2Zm9 7H8v-2h8v2Zm0-4h-2v-2h2v2Zm0-3h-2V8h2v2Zm3 3h-2v-2h2v2Zm0-3h-2V8h2v2Z"/></svg>
+      </button>
+      <button id="micBtn" class="mic" aria-label="Hold to talk, or tap once">
+        <span class="mic-ring"></span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-3.1A7 7 0 0 0 19 11h-2Z"/></svg>
+      </button>
+      <button id="undoBtn" class="icon-btn round" aria-label="Undo last entry" title="Galat ho gaya (undo)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.5 8c-2.6 0-5 1-6.9 2.6L2 7v9h9l-3.6-3.6A8 8 0 0 1 20.1 16l2.4-.8A10.5 10.5 0 0 0 12.5 8Z"/></svg>
+      </button>
+    </div>
+    <div id="micHint" class="mic-hint">Dabaa ke rakhiye jab tak bol rahe hain, ya ek baar tap karein</div>
+    <div class="meter" aria-hidden="true"><span id="meterBar"></span></div>
+  </div>
+
+  <!-- One bottom sheet, filled differently for confirm / choose / reminder / person / settings -->
+  <div id="sheet" class="sheet hidden" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="sheet-backdrop" data-close></div>
+    <div class="sheet-panel" id="sheetPanel"></div>
+  </div>
+
+  <div id="toast" class="toast hidden" role="alert"></div>
+
+
+  <!-- First open: language, then name. Nothing else is shown until this is done. -->
+  <div id="welcome" class="welcome hidden" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">
+    <div class="welcome-panel">
+      <img src="/static/icon.svg" alt="" width="56" height="56">
+      <div id="stepLang">
+        <h1 id="welcomeTitle">Namaste! नमस्ते!</h1>
+        <p class="welcome-sub">Aap kis bhasha mein baat karenge? · आप किस भाषा में बात करेंगे?</p>
+        <div class="lang-list">
+          <button class="lang" type="button" data-lang="hi"><b>हिंदी</b><span>हिंदी में बोलिए, हिंदी में पढ़िए</span></button>
+          <button class="lang" type="button" data-lang="hinglish"><b>Hinglish</b><span>Hindi + English mix, Roman mein likha</span></button>
+          <button class="lang" type="button" data-lang="en"><b>English</b><span>Speak in English · replies in simple Hinglish</span></button>
+        </div>
+      </div>
+      <form id="stepName" class="hidden" autocomplete="off">
+        <h1 data-t="w_name_title">Aapka naam kya hai?</h1>
+        <p class="welcome-sub" data-t="w_name_sub">BiZFlow aapko isi naam se bulayega. Dukaan ka naam reminder mein jata hai.</p>
+        <label class="field"><span data-t="w_owner">Aapka naam</span><input id="wOwner" maxlength="40" required placeholder="Kunal"></label>
+        <label class="field"><span data-t="w_shop">Dukaan ka naam</span><input id="wShop" maxlength="60" placeholder="Maheshwari Kirana Store"></label>
+        <label class="field"><span data-t="w_upi">UPI ID (optional, reminder mein jata hai)</span><input id="wUpi" maxlength="60" placeholder="naam@upi"></label>
+        <button class="btn primary wide" type="submit" data-t="w_start">Shuru karein</button>
+        <div class="welcome-foot">
+          <button class="link-btn" type="button" id="wBack" data-t="w_back">← Bhasha badlein</button>
+          <button class="link-btn" type="button" id="wDemo" data-t="w_demo">Demo dukaan ke saath dekhein</button>
+        </div>
+      </form>
+    </div>
+  </div>
+  <script src="/static/app.js?v=2.5"></script>
+</body>
+</html>

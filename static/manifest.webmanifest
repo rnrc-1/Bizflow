@@ -1,0 +1,12 @@
+{
+  "name": "BiZFlow · Voice Khata",
+  "short_name": "BiZFlow",
+  "description": "Bol ke dukaan chalao: voice-first orders, stock, suppliers and udhaar khata for small Indian shops.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f6f7f4",
+  "theme_color": "#0b6b3a",
+  "icons": [
+    { "src": "/static/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

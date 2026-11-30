@@ -1,0 +1,25 @@
+# Start BiZFlow with one command:
+#     docker compose up --build
+# Then open http://localhost:3000 in Chrome or Edge.
+#
+# No API keys are needed and no .env file is needed. To add keys later,
+# copy .env.example to .env and fill in what you have.
+services:
+  bizflow:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      SARVAM_API_KEY: ${SARVAM_API_KEY:-}
+      SARVAM_STT_MODEL: ${SARVAM_STT_MODEL:-saaras:v4}
+      SARVAM_TTS_MODEL: ${SARVAM_TTS_MODEL:-bulbul:v4-flash}
+      SARVAM_TTS_SPEAKER: ${SARVAM_TTS_SPEAKER:-}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_BASE_URL: ${LLM_BASE_URL:-https://api.openai.com/v1}
+      LLM_MODEL: ${LLM_MODEL:-gpt-4o-mini}
+    volumes:
+      - bizflow-data:/data
+    restart: unless-stopped
+
+volumes:
+  bizflow-data:
